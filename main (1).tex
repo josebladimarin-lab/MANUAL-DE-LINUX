@@ -1,0 +1,1580 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---Codificacion y fuentes --------------------------------------------------
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish]{babel}
+
+
+% --- Margenes y geometria ---------------------------------------------------
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% --- Colores ----------------------------------------------------------------
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{codebg}{HTML}{1E1E2E}
+\definecolor{codefg}{HTML}{CDD6F4}
+\definecolor{accent}{HTML}{89B4FA}
+\definecolor{accentgreen}{HTML}{A6E3A1}
+\definecolor{accentyellow}{HTML}{F9E2AF}
+\definecolor{accentred}{HTML}{F38BA8}
+\definecolor{accentpurple}{HTML}{CBA6F7}
+\definecolor{boxbg}{HTML}{EFF1F5}
+\definecolor{warningbg}{HTML}{FEF3C7}
+\definecolor{warningborder}{HTML}{D97706}
+\definecolor{infobg}{HTML}{DBEAFE}
+\definecolor{infoborder}{HTML}{2563EB}
+\definecolor{successbg}{HTML}{D1FAE5}
+\definecolor{successborder}{HTML}{059669}
+
+% --- Hipervinculos ----------------------------------------------------------
+\usepackage[colorlinks=true,linkcolor=RoyalBlue,urlcolor=RoyalBlue]{hyperref}
+
+% --- Listados de codigo ------------------------------------------------------
+\usepackage{listings}
+\lstdefinestyle{bash}{
+  language-bash,
+  backgroundcolor-\color{codebg},
+  basicstyle-\ttfamily\small\color{codefg},
+  keywordstyle-\color{accent}\bfseries,
+  commentstyle-\color{accentgreen}\itshape,
+  stringstyle-\color{accentyellow},
+  breaklines-true,
+  breakatwhitespace-false,
+  showstringspaces-false,
+  numbers-left,
+  numberstyle-\tiny\color{gray},
+  numbersep-8pt,
+  frame-single,
+  framesep-6pt,
+  rulecolor-\color{codebg!60!black},
+  xleftmargin-12pt,
+  aboveskip-8pt,
+  belowskip-8pt,
+  tabsize-4,
+  morekeywords-{sudo,chmod,chown,find,grep,awk,sed,sort,uniq,wc,
+    tail,head,cat,ls,cd,mkdir,rm,cp,mv,touch,ps,kill,top,df,du,
+    free,ping,ssh,tar,zip,rsync,systemctl,journalctl,crontab,
+    bash,sh,echo,export,source,read,if,then,else,elif,fi,for,
+    do,done,while,case,esac,function,return,exit,set,trap,
+    pkill,killall,htop,ss,ip,curl,wget,cut,tr,tee,xargs,
+    stat,lsof,dmesg,mount,uptime,uname,alias,history,which,
+    whereis,type,man,help,whatis,apropos,ln,less,more,tree},
+}
+\lstdefinestyle{style-bash}{
+    language=bash,
+    % Aqui van todas tus configuraciones previas (lines 52-61)
+    morekeywords={sudo, chmod, chown, find, grep, awk, ...},
+    % Asegurate de cerrar la llave del estilo
+}
+
+% Ahora si puedes activarlo
+\lstset{style=style-bash}
+
+% --- Cajas de informacion ---------------------------------------------------
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings,breakable,skins}
+
+% Caja para comandos
+\newtcolorbox{cmdbox}[2][]{%
+  enhanced,breakable,
+  colback=codebg,colframe=accent,
+  fonttitle=\ttfamily\bfseries\color{accent},
+  title={\texttt{>\ } #2},
+  boxrule=0.8pt,arc=4pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before upper={\color{codefg}},
+  #1
+}
+
+% Caja de advertencia
+\newtcolorbox{warningbox}{%
+  enhanced,breakable,
+  colback=warningbg,colframe=warningborder,
+  fonttitle=\bfseries\color{warningborder},
+  title={\(triangle\) Advertencia},
+  boxrule=0.8pt,arc=4pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+}
+
+% Caja de informacion
+\newtcolorbox{infobox}{%
+  enhanced,breakable,
+  colback=infobg,colframe=infoborder,
+  fonttitle=\bfseries\color{infoborder},
+  title={i Nota},
+  boxrule=0.8pt,arc=4pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+}
+
+% Caja de exito
+\newtcolorbox{successbox}{%
+  enhanced,breakable,
+  colback=successbg,colframe=successborder,
+  fonttitle=\bfseries\color{successborder},
+  title={Buena practica},
+  boxrule=0.8pt,arc=4pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+}
+
+% -- Tablas ------------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% -- Graficos y formato ------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{mdframed}
+
+% -- Encabezado y pie --------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{Guia Maestra de Linux}}
+\fancyhead[R]{\small\textcolor{gray}{\leftmark}}
+\fancyfoot[C]{\small\textcolor{gray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% -- Estilo de secciones -----------------------------------------------------
+\titleformat{\section}
+  {\Large\bfseries\color{RoyalBlue}}
+  {\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\color{MidnightBlue}}
+  {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{Sepia}}
+  {\thesubsubsection}{0.5em}{}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% -- PORTADA ----------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\fontsize{36}{44}\selectfont\bfseries\color{RoyalBlue}
+    Guia Maestra de\\[4pt]Administracion y\\[4pt]Scripting en Linux\par}
+  \vspace{0.6cm}
+  \textcolor{gray}{\rule{0.6\textwidth}{1.5pt}}
+  \vspace{0.6cm}
+
+  {\large\color{MidnightBlue}\itshape Bitacora Tecnica de Referencia Rapida\par}
+  \vspace{0.4cm}
+  {\normalsize\color{gray}
+    Comandos Basicos y Avanzados \(\bullet\) Shell Scripting
+    \(\bullet\) Diagnostico \(\bullet\) Tuberias\par}
+  \vspace{2.5cm}
+
+\begin{tcolorbox}[colback=boxbg, colframe=RoyalBlue, width=0.75\textwidth,
+    arc=6pt, boxrule=1pt, left=10pt, right=10pt, top=8pt, bottom=8pt]
+    \centering
+    {\large\bfseries Elaborado por}\\[4pt]
+    {\Large Jose Bladimir Marin Cusi}\\[6pt]
+    {\normalsize Administracion de Sistemas Linux}\\[4pt]
+    {\normalsize 22 de febrero de 2026}
+  \end{tcolorbox}
+
+  \vfill
+  {\small\color{gray}Universidad — Asignatura de Sistemas Operativos}
+\end{titlepage}
+
+% -- TABLA DE CONTENIDOS ----------------------------------------------------
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Seccion I: Comandos Basicos — Navegacion y Archivos}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection{Gestion de Directorios}
+
+% --- ls -------------------------------------------------------------------
+\begin{cmdbox}{ls - Listar contenido de un directorio}
+\textbf{Descripcion:} Muestra los archivos y directorios presentes en el directorio
+actual o en el especificado. Admite multiples opciones para controlar el formato,
+orden y atributos mostrados.
+
+\begin{lstlisting}[numbers=none,aboveskip=4pt]
+# Ejemplo 1: Listado simple del directorio actual
+$ ls
+
+# Ejemplo 2: Listado largo con permisos
+$ ls -l /home/usuario
+
+# Ejemplo 3: archivos ocultos
+$ ls -lah /etc
+\end{lstlisting}
+
+\smallskip
+\begin{tabular}{@{}lL{9cm}@{}}
+  \toprule
+  \textbf{Opcion} & \textbf{Descripcion} \\
+  \midrule
+  \texttt{-l}  & Formato largo (permisos, propietario, tamaño, fecha) \\
+  \texttt{-a}  & Incluye archivos ocultos (que empiezan con \texttt{.}) \\
+  \texttt{-h}  & Tamaños en formato legible (KB, MB, GB) \\
+  \texttt{-R}  & Listado recursivo de subdirectorios \\
+  \texttt{-t}  & Ordena por fecha de modificacion \\
+  \texttt{-S}  & Ordena por tamaño \\
+  \bottomrule
+\end{tabular}
+\end{cmdbox}
+
+% --- cd -------------------------------------------------------------------
+\begin{cmdbox}{cd — Cambiar de directorio}
+\textbf{Descripcion:} Permite moverse entre directorios del sistema de archivos.
+Acepta rutas absolutas (desde \texttt{/}) y rutas relativas (desde el directorio
+actual).
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Navegar a una ruta absoluta
+$ cd /var/log
+
+# Ejemplo 2: Subir un nivel y luego bajar a otro directorio
+$ cd ..
+$ cd nginx
+
+# Ejemplo 3: Regresar al directorio anterior (toggle)
+$ cd -
+/var/log
+\end{lstlisting}
+
+Atajos importantes: \texttt{cd \textasciitilde} (directorio home), \texttt{cd ..} (nivel superior),
+\texttt{cd -} (directorio previo).
+\end{cmdbox}
+
+% --- mkdir -----------------------------------------------------------------------
+\begin{cmdbox}{mkdir — Crear directorios}
+\textbf{Descripcion:} Crea uno o varios directorios. Con la opcion \texttt{-p} crea
+toda la jerarquia intermedia sin error si ya existe.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Crear un directorio simple
+$ mkdir proyectos
+
+# Ejemplo 2: Crear jerarquia completa en un solo comando
+$ mkdir -p proyectos/linux/scripts/backups
+
+# Ejemplo 3: Crear multiples directorios con permisos especificos
+$ mkdir -m 750 logs temp cache
+\end{lstlisting}
+\end{cmdbox}
+
+% --- pwd -------------------------------------------------------------------
+\begin{cmdbox}{pwd — Mostrar la ruta actual}
+\textbf{Descripcion:} Imprime la ruta absoluta del directorio de trabajo actual
+(\textit{Print Working Directory}). Muy util dentro de scripts para registrar
+la ubicacion de ejecucion.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Mostrar la ruta actual
+$ pwd
+/home/usuario/proyectos
+
+# Ejemplo 2: Usar en un script para registrar ubicacion
+$ echo "Ejecutando desde: $(pwd)"
+Ejecutando desde: /home/usuario/proyectos
+
+# Ejemplo 3: Guardar la ruta en una variable para usarla despues
+$ RUTA_BASE-$(pwd)
+$ echo "Ruta base: $RUTA_BASE"
+\end{lstlisting}
+\end{cmdbox}
+
+% --- tree ------------------------------------------------------------------
+\begin{cmdbox}{tree — Visualizar arbol de directorios}
+\textbf{Descripcion:} Muestra la jerarquia de directorios en forma de arbol visual.
+Instalar con: \texttt{sudo apt install tree}
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver arbol del directorio actual con 2 niveles
+$ tree -L 2
+
+# Ejemplo 2: Mostrar solo directorios con sus medidas
+$ tree -dsh
+
+# Ejemplo 3: Exportar el arbol a un archivo de texto
+$ tree /etc > estructura_etc.txt
+\end{lstlisting}
+\end{cmdbox}
+
+% ---------------------------------------------------------------------------
+\subsection{Manipulacion de Archivos}
+
+% --- cp --------------------------------------------------------------------
+\begin{cmdbox}{cp — Copiar archivos y directorios}
+\textbf{Descripcion:} Copia archivos o directorios desde un origen hacia un
+destino. Con \texttt{-r} opera recursivamente sobre directorios.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Copiar un archivo a otro directorio
+$ cp informe.txt /home/usuario/documentos/
+
+# Ejemplo 2: Copiar directorio completo preservando atributos
+$ cp -a /etc/nginx /backup/nginx_cfg_$(date +%Y%m%d)
+
+# Ejemplo 3: Copiar multiples archivos hacia un destino
+$ cp *.conf *.log /tmp/respaldo/
+\end{lstlisting}
+\end{cmdbox}
+
+% --- mv -------------------------------------------------------------------
+\begin{cmdbox}{mv — Mover o renombrar archivos}
+\textbf{Descripcion:} Mueve archivos o directorios a un nuevo destino. Si el
+origen y destino estan en el mismo lugar, funciona como renombrado.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Renombrar un archivo
+$ mv reporte_viejo.txt reporte_2026.txt
+
+# Ejemplo 2: Mover todos los .log a la carpeta de logs
+$ mv *.log /var/log/app/
+
+# Ejemplo 3: Mover sin sobrescribir si el destino ya existe
+$ mv -n datos.csv /home/usuario/datos/
+\end{lstlisting}
+\end{cmdbox}
+
+% --- rm -------------------------------------------------------------------
+\begin{cmdbox}{rm — Eliminar archivos y directorios}
+\textbf{Descripcion:} Elimina archivos o directorios de forma permanente (no
+existe papelera al usar \texttt{rm} desde la terminal).
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Eliminar un archivo con confirmacion previa
+$ rm -i archivo_importante.conf
+
+# Ejemplo 2: Eliminar un directorio y todo su contenido
+$ rm -r directorio_viejo/
+
+# Ejemplo 3: Eliminar todos los temporales del directorio actual
+$ rm *.tmp
+\end{lstlisting}
+
+\begin{warningbox}
+\textbf{PELIGRO:} Nunca ejecutes \texttt{rm -rf /} ni \texttt{rm -rf /*}.
+Estos comandos destruyen todo el sistema de archivos de forma irreversible.
+Siempre usa \texttt{-i} (interactivo) para confirmar eliminaciones importantes.
+\end{warningbox}
+\end{cmdbox}
+
+% --- touch ----------------------------------------------------------------
+\begin{cmdbox}{touch — Crear archivos vacios o actualizar fecha}
+\textbf{Descripcion:} Crea archivos vacios o actualiza la fecha de modificacion
+de archivos existentes sin alterar su contenido.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Crear multiples archivos vacios
+$ touch log1.txt log2.txt log3.txt
+
+# Ejemplo 2: Actualizar solo la fecha de modificacion
+$ touch -m informe.txt
+
+# Ejemplo 3: Establecer una fecha y hora especifica (YYYYMMDDhhmm)
+$ touch -t 202601150830 reporte.csv
+$ stat reporte.csv
+\end{lstlisting}
+\end{cmdbox}
+
+% --- cat ------------------------------------------------------------------
+\begin{cmdbox}{cat — Concatenar y mostrar archivos}
+\textbf{Descripcion:} Lee y muestra el contenido de archivos de texto. Tambien
+concatena varios archivos o crea nuevos de forma interactiva.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Mostrar contenido con numero de linea
+$ cat -n /etc/hosts
+
+# Ejemplo 2: Unir varios archivos en uno solo
+$ cat parte1.txt parte2.txt parte3.txt > completo.txt
+
+# Ejemplo 3: Crear un archivo nuevo desde el teclado (Ctrl+D para terminar)
+$ cat > notas.txt
+Esta es mi nota.
+^D
+\end{lstlisting}
+\end{cmdbox}
+
+% --- less / more ----------------------------------------------------------
+\begin{cmdbox}{less y more — Paginadores de texto}
+\textbf{Descripcion:} Permiten leer archivos largos pagina a pagina.
+\texttt{less} es mas avanzado y permite desplazarse en ambas direcciones;
+\texttt{more} solo avanza.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Leer un log largo con less
+$ less /var/log/syslog   # q-salir, /texto-buscar, G-final, g-inicio
+
+# Ejemplo 2: Leer la salida de un comando con less
+$ dmesg | less
+
+# Ejemplo 3: Leer con more (modo simple, solo avance)
+$ more /etc/passwd
+\end{lstlisting}
+\end{cmdbox}
+
+% --- ln -------------------------------------------------------------------
+\begin{cmdbox}{ln — Crear enlaces (links)}
+\textbf{Descripcion:} Crea enlaces entre archivos. Un enlace simbolico
+(\textit{symlink}) es un acceso directo; un enlace duro comparte el inodo.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Crear un enlace simbolico (acceso directo)
+$ ln -s /etc/nginx/nginx.conf ~/nginx.conf
+
+# Ejemplo 2: Crear un enlace duro
+$ ln archivo_original.txt enlace_duro.txt
+
+# Ejemplo 3: Verificar hacia d0nde apunta un enlace simbolico
+$ ls -la ~/nginx.conf
+lrwxrwxrwx 1 usuario usuario 22 ... nginx.conf -> /etc/nginx/nginx.conf
+\end{lstlisting}
+\end{cmdbox}
+
+% -------------------------------------------------------------------------
+\subsection{Ayuda y Manuales}
+
+% --- man ------------------------------------------------------------------
+\begin{cmdbox}{man — Manual del sistema}
+\textbf{Descripcion:} Muestra la pagina del manual oficial de cualquier comando.
+Navega con flechas; \texttt{q} para salir; \texttt{/texto} para buscar.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver el manual del comando grep
+$ man grep
+
+# Ejemplo 2: Buscar manuales relacionados con una palabra clave
+$ man -k "network"
+
+# Ejemplo 3: Ver la seccion 5 del manual (formatos de archivo)
+$ man 5 passwd
+\end{lstlisting}
+\end{cmdbox}
+
+% --- help / whatis / apropos ----------------------------------------------
+\begin{cmdbox}{help, whatis y apropos — Ayuda rapida}
+\textbf{Descripcion:} Alternativas rapidas para obtener ayuda de comandos
+integrados en Bash (\textit{builtins}) o de cualquier programa instalado.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ayuda de comandos internos de bash
+$ help cd
+$ ls --help
+
+# Ejemplo 2: Descripcion breve de un comando
+$ whatis chmod
+chmod (1)  - change file mode bits
+
+# Ejemplo 3: Buscar en todas las descripciones de manuales
+$ apropos backup
+$ apropos "disk space"
+\end{lstlisting}
+\end{cmdbox}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Seccion II: Comandos Avanzados — Sistema y Filtros}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection{Permisos y Propietarios}
+
+% --- chmod ----------------------------------------------------------------
+\begin{cmdbox}{chmod — Cambiar permisos de archivos}
+\textbf{Descripcion:} Modifica los permisos de lectura (\texttt{r-4}),
+escritura (\texttt{w-2}) y ejecucion (\texttt{x-1}) para propietario,
+grupo y otros usuarios.
+
+\smallskip
+\begin{center}
+\begin{tabular}{@{}cclL{5.5cm}@{}}
+  \toprule
+  \textbf{Octal} & \textbf{Simbolico} & \textbf{Significado} & \textbf{Uso tipico} \\
+  \midrule
+  777 & \texttt{rwxrwxrwx} & Todos los permisos & Desarrollo local \\
+  755 & \texttt{rwxr-xr-x} & Ejecutar para todos & Binarios publicos \\
+  700 & \texttt{rwx------} & Solo propietario  & Scripts privados \\
+  644 & \texttt{rw-r--r--} & Leer para todos   & Archivos de config \\
+  600 & \texttt{rw-------} & Solo propietario RW & Claves SSH (.pem) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Dar permiso de ejecucion a un script
+$ chmod +x script.sh
+
+# Ejemplo 2: Permisos 755 en un binario publico
+$ chmod 755 /usr/local/bin/mi_programa
+
+# Ejemplo 3: Aplicar permisos recursivamente a un directorio web
+$ chmod -R 644 /var/www/html/
+\end{lstlisting}
+\end{cmdbox}
+
+% --- chown ----------------------------------------------------------------
+\begin{cmdbox}{chown — Cambiar propietario y grupo}
+\textbf{Descripcion:} Asigna un nuevo propietario o grupo a archivos y
+directorios. Requiere privilegios de superusuario.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Cambiar propietario y grupo simultaneamente
+$ sudo chown juan:desarrolladores proyecto.py
+
+# Ejemplo 2: Cambiar propietario de forma recursiva (servidor web)
+$ sudo chown -R www-data:www-data /var/www/html/
+
+# Ejemplo 3: Solo cambiar el grupo
+$ sudo chgrp devops archivo.conf
+$ ls -l archivo.conf
+-rw-r--r-- 1 root devops 512 ene 22 09:00 archivo.conf
+\end{lstlisting}
+\end{cmdbox}
+
+% --- sudo / su ------------------------------------------------------------
+\begin{cmdbox}{sudo y su — Privilegios de superusuario}
+\textbf{Descripcion:} \texttt{sudo} ejecuta un comando puntual como root.
+\texttt{su} cambia completamente de identidad en la sesion actual.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ejecutar un solo comando como root
+$ sudo apt update && sudo apt upgrade -y
+
+# Ejemplo 2: Abrir una shell interactiva como root
+$ sudo -i
+
+# Ejemplo 3: Ver que comandos puede ejecutar el usuario con sudo
+$ sudo -l
+\end{lstlisting}
+\end{cmdbox}
+
+% -------------------------------------------------------------------------
+\subsection{Filtros y Busqueda}
+
+% --- grep -----------------------------------------------------------------
+\begin{cmdbox}{grep — Buscar patrones de texto}
+\textbf{Descripcion:} Busca lineas que coincidan con un patron dentro de
+archivos o de la salida de otros comandos. Soporta expresiones regulares.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Buscar "error" en un log sin distincion de mayusculas
+$ grep -i "error" /var/log/syslog
+
+# Ejemplo 2: Buscar recursivamente en todos los archivos de /etc
+$ grep -r "ServerName" /etc/apache2/
+
+# Ejemplo 3: Invertir la busqueda (lineas que NO contienen el patron)
+$ grep -v "^#" /etc/ssh/sshd_config
+\end{lstlisting}
+\end{cmdbox}
+
+% --- find -----------------------------------------------------------------
+\begin{cmdbox}{find — Buscar archivos en el sistema}
+\textbf{Descripcion:} Localiza archivos y directorios segun nombre, tipo,
+tamaño, fecha, permisos u otros criterios. Muy potente en administracion.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Buscar archivos .conf en /etc
+$ find /etc -name "*.conf"
+
+# Ejemplo 2: Buscar archivos mayores de 100 MB
+$ find / -size +100M 2>/dev/null
+
+# Ejemplo 3: Buscar y eliminar archivos .tmp mas viejos de 7 dias
+$ find /tmp -name "*.tmp" -mtime +7 -exec rm {} \;
+\end{lstlisting}
+\end{cmdbox}
+
+% --- head y tail ----------------------------------------------------------
+\begin{cmdbox}{head y tail — Ver inicio y fin de archivos}
+\textbf{Descripcion:} \texttt{head} muestra las primeras lineas; \texttt{tail}
+muestra las ultimas. \texttt{tail -f} es esencial para monitorear logs en
+tiempo real.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Mostrar las primeras 30 lineas de un log
+$ head -n 30 /var/log/syslog
+
+# Ejemplo 2: Seguir un log de nginx en tiempo real
+$ tail -f /var/log/nginx/access.log
+
+# Ejemplo 3: Seguir multiples logs a la vez
+$ tail -f /var/log/syslog /var/log/kern.log
+\end{lstlisting}
+\end{cmdbox}
+
+% --- sort -----------------------------------------------------------------
+\begin{cmdbox}{sort — Ordenar lineas de texto}
+\textbf{Descripcion:} Ordena las lineas de un archivo o de la entrada
+estandar, de forma alfabetica, numerica o por campo especifico.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ordenar numericamente en orden inverso
+$ sort -rn numeros.txt
+
+# Ejemplo 2: Ordenar y eliminar duplicados en un solo paso
+$ sort -u lista_con_duplicados.txt
+
+# Ejemplo 3: Ordenar por semejante de archivo (columna 5 de ls -l)
+$ ls -l | sort -k5 -rn
+\end{lstlisting}
+\end{cmdbox}
+
+% --- uniq -----------------------------------------------------------------
+\begin{cmdbox}{uniq — Eliminar lineas duplicadas}
+\textbf{Descripcion:} Filtra lineas adyacentes duplicadas. Normalmente se
+combina con \texttt{sort} para garantizar que los duplicados queden juntos.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Eliminar lineas duplicadas
+$ sort datos.txt | uniq
+
+# Ejemplo 2: Contar cuantas veces aparece cada linea unica
+$ sort access.log | uniq -c | sort -rn
+
+# Ejemplo 3: Mostrar solo las lineas que aparecen mas de una vez
+$ sort access.log | uniq -d
+\end{lstlisting}
+\end{cmdbox}
+
+% --- wc -------------------------------------------------------------------
+\begin{cmdbox}{wc — Contar palabras, lineas y caracteres}
+\textbf{Descripcion:} Cuenta lineas, palabras y bytes/caracteres de archivos
+o de la entrada estandar.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Contar lineas de /etc/passwd (numero de usuarios)
+$ wc -l /etc/passwd
+
+# Ejemplo 2: Contar lineas de todos los scripts del directorio
+$ wc -l *.sh
+
+# Ejemplo 3: Cuantos procesos esta ejecutando el sistema
+$ ps aux | wc -l
+\end{lstlisting}
+\end{cmdbox}
+
+% --- awk ------------------------------------------------------------------
+\begin{cmdbox}{awk — Procesamiento de texto por columnas}
+\textbf{Descripcion:} Herramienta poderosa para filtrar y transformar texto
+estructurado en columnas. Imprescindible en administracion de sistemas.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Mostrar usuarios del sistema (campo 1 de /etc/passwd)
+$ awk -F: '{print $1}' /etc/passwd
+
+# Ejemplo 2: Sumar los valores de la segunda columna
+$ awk '{suma +- $2} END {print "Total:", suma}' ventas.txt
+
+# Ejemplo 3: IP y codigo de respuesta del log de nginx
+$ awk '{print $1, $9}' /var/log/nginx/access.log | head -20
+\end{lstlisting}
+\end{cmdbox}
+
+% --- sed ------------------------------------------------------------------
+\begin{cmdbox}{sed — Editor de flujo (stream editor)}
+\textbf{Descripcion:} Realiza sustituciones y transformaciones de texto en
+archivos o en la salida de comandos, sin abrir un editor interactivo.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Sustituir todas las ocurrencias (global con /g)
+$ sed 's/localhost/192.168.1.10/g' config.conf
+
+# Ejemplo 2: Modificar el archivo directamente (in-place)
+$ sed -i 's/debug-true/debug-false/g' app.conf
+
+# Ejemplo 3: Eliminar lineas en blanco de un archivo
+$ sed '/^$/d' archivo.txt
+\end{lstlisting}
+\end{cmdbox}
+
+% --- cut ------------------------------------------------------------------
+\begin{cmdbox}{cut — Extraer secciones de lineas}
+\textbf{Descripcion:} Extrae campos o caracteres especificos de cada linea
+usando un delimitador definido.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Extraer usuario y UID de /etc/passwd
+$ cut -d: -f1,3 /etc/passwd
+
+# Ejemplo 2: Extraer los primeros 10 caracteres de cada linea
+$ cut -c1-10 archivo.txt
+
+# Ejemplo 3: IPs mas frecuentes en un log de acceso
+$ cut -d' ' -f1 /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -10
+\end{lstlisting}
+\end{cmdbox}
+
+% -------------------------------------------------------------------------
+\subsection{Gestion de Procesos}
+
+% --- ps -------------------------------------------------------------------
+\begin{cmdbox}{ps — Ver procesos en ejecucion}
+\textbf{Descripcion:} Muestra una instantanea de los procesos activos con
+informacion de PID, usuario, CPU, memoria y comando.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver todos los procesos del sistema (formato BSD)
+$ ps aux
+
+# Ejemplo 2: Buscar un proceso especifico por nombre
+$ ps aux | grep nginx
+
+# Ejemplo 3: Ver el arbol de procesos (padre-hijo)
+$ pstree -p
+\end{lstlisting}
+\end{cmdbox}
+
+% --- top / htop -----------------------------------------------------------
+\begin{cmdbox}{top y htop — Monitor interactivo}
+\textbf{Descripcion:} Muestra en tiempo real el uso de CPU, RAM y los
+procesos mas activos. \texttt{htop} tiene interfaz de colores mejorada.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Monitor estandar de procesos
+$ top   # M-memoria, P-CPU, k-matar, q-salir
+
+# Ejemplo 2: Monitor con interfaz amigable
+$ htop  # requiere: sudo apt install htop
+
+# Ejemplo 3: Vista no interactiva (util en scripts)
+$ top -bn1 | head -20
+\end{lstlisting}
+\end{cmdbox}
+
+% --- kill / pkill / killall -----------------------------------------------
+\begin{cmdbox}{kill, pkill y killall — Terminar procesos}
+\textbf{Descripcion:} Envian señales a procesos. \texttt{SIGTERM (-15)}
+solicita cierre ordenado; \texttt{SIGKILL (-9)} fuerza la terminacion.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Terminar proceso por PID (cierre ordenado)
+$ kill 1234
+
+# Ejemplo 2: Forzar terminacion de un proceso
+$ kill -9 1234
+
+# Ejemplo 3: Terminar todos los procesos con nombre "apache2"
+$ pkill apache2
+$ killall firefox
+\end{lstlisting}
+\end{cmdbox}
+
+% -------------------------------------------------------------------------
+\subsection{Gestion de Red y Disco}
+
+% --- df / du --------------------------------------------------------------
+\begin{cmdbox}{df y du — Espacio en disco}
+\textbf{Descripcion:} \texttt{df} muestra espacio libre/usado en cada
+particion; \texttt{du} analiza el espacio de un directorio o archivo.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver espacio en todos los sistemas de archivos montados
+$ df -h
+
+# Ejemplo 2: Los 10 directorios mas grandes en /var
+$ du -ah /var | sort -rh | head -10
+
+# Ejemplo 3: Ver inodos libres (util cuando el disco esta lleno sin causa)
+$ df -i
+\end{lstlisting}
+\end{cmdbox}
+
+% --- free -----------------------------------------------------------------
+\begin{cmdbox}{free — Memoria RAM y swap}
+\textbf{Descripcion:} Muestra informacion sobre la memoria disponible, usada
+y el area de intercambio (swap).
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver memoria en formato legible
+$ free -h
+
+# Ejemplo 2: Actualizar la vista cada 2 segundos
+$ free -h -s 2
+
+# Ejemplo 3: Ver solo la linea de memoria RAM
+$ free -h | grep Mem
+\end{lstlisting}
+\end{cmdbox}
+
+% --- ip / ss --------------------------------------------------------------
+\begin{cmdbox}{ip y ss — Interfaces de red y conexiones}
+\textbf{Descripcion:} \texttt{ip} gestiona interfaces y rutas de red.
+\texttt{ss} muestra conexiones activas (reemplaza al antiguo \texttt{netstat}).
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver interfaces de red y sus direcciones IP
+$ ip addr show
+
+# Ejemplo 2: Ver todos los puertos en escucha con el proceso asociado
+$ ss -tlnp
+
+# Ejemplo 3: Verificar conectividad y rastrear ruta
+$ ping -c 4 google.com
+$ traceroute 8.8.8.8
+\end{lstlisting}
+\end{cmdbox}
+
+% --- tar ------------------------------------------------------------------
+\begin{cmdbox}{tar — Empaquetar y comprimir archivos}
+\textbf{Descripcion:} Crea y extrae archivos empaquetados (\texttt{.tar}).
+Combinado con \texttt{gzip} (\texttt{.tar.gz}) o \texttt{bzip2}
+(\texttt{.tar.bz2}) permite compresion.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Crear un archivo .tar.gz (comprimir directorio)
+$ tar -czf backup_home.tar.gz /home/usuario/
+
+# Ejemplo 2: Extraer en un directorio especifico
+$ tar -xzf backup_home.tar.gz -C /tmp/restauracion/
+
+# Ejemplo 3: Listar el contenido sin extraer
+$ tar -tzf backup_home.tar.gz
+\end{lstlisting}
+\end{cmdbox}
+
+% --- rsync ----------------------------------------------------------------
+\begin{cmdbox}{rsync — Sincronizar archivos y directorios}
+\textbf{Descripcion:} Sincroniza archivos de forma eficiente, transfiriendo
+solo las diferencias. Funciona local y remotamente via SSH. Ideal para backups.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Sincronizar dos directorios locales
+$ rsync -av /home/usuario/ /backup/usuario/
+
+# Ejemplo 2: Sincronizar hacia un servidor remoto via SSH
+$ rsync -avz /var/www/html/ usuario@192.168.1.10:/var/www/html/
+
+# Ejemplo 3: Ver que se transferiria sin ejecutar (dry-run)
+$ rsync -avn /origen/ /destino/
+\end{lstlisting}
+\end{cmdbox}
+
+% --- systemctl ------------------------------------------------------------
+\begin{cmdbox}{systemctl — Gestion de servicios (systemd)}
+\textbf{Descripcion:} Controla el sistema de inicio systemd: inicia, detiene,
+reinicia y monitorea servicios del sistema operativo.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver el estado de un servicio
+$ sudo systemctl status nginx
+
+# Ejemplo 2: Habilitar servicio para inicio automatico al arrancar
+$ sudo systemctl enable cron
+
+# Ejemplo 3: Listar todos los servicios activos
+$ systemctl list-units --type-service --state-active
+\end{lstlisting}
+\end{cmdbox}
+
+% --- crontab --------------------------------------------------------------
+\begin{cmdbox}{crontab — Programar tareas automaticas}
+\textbf{Descripcion:} Permite ejecutar comandos o scripts de forma automatica
+y periodica.
+
+\smallskip
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+  \toprule
+  \textbf{Campo} & Minuto & Hora & Dia mes & Mes & Dia semana \\
+  \midrule
+  \textbf{Rango} & 0--59 & 0--23 & 1--31 & 1--12 & 0--7 (0,7-dom) \\
+  \textbf{Comodin} & \texttt{*} & \texttt{*} & \texttt{*} & \texttt{*} & \texttt{*} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Editar las tareas cron del usuario actual
+$ crontab -e
+
+# Ejemplo 2: Backup cada dia a las 2:00 AM
+# 0 2 * * * /scripts/backup.sh >> /var/log/backup.log 2>&1
+
+# Ejemplo 3: Limpiar /tmp cada domingo a las 3:30 AM
+# 30 3 * * 0 rm -rf /tmp/*
+\end{lstlisting}
+\end{cmdbox}
+
+% --- journalctl -----------------------------------------------------------
+\begin{cmdbox}{journalctl — Ver logs del sistema (systemd)}
+\textbf{Descripcion:} Herramienta para consultar el diario del sistema
+administrado por systemd. Centraliza todos los logs del sistema y servicios.
+
+\begin{lstlisting}[numbers=none]
+# Ejemplo 1: Ver logs de las ultimas 2 horas
+$ journalctl --since "2 hours ago"
+
+# Ejemplo 2: Ver logs de un servicio especifico
+$ journalctl -u nginx -n 50
+
+# Ejemplo 3: Ver los ultimos 100 errores del sistema con contexto
+$ journalctl -p err -n 100
+$ journalctl -xe
+\end{lstlisting}
+\end{cmdbox}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Seccion III: Programacion Shell — Bash Scripting}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection{Estructura de un Script}
+
+Todo script Bash debe comenzar con la linea \textbf{shebang} que indica al sistema
+operativo que interprete debe usar. Sin esta linea, el script podria ejecutarse con
+un shell incorrecto y producir errores inesperados.
+
+\begin{lstlisting}[caption={Estructura base de un script Bash}]
+#!/bin/bash
+# ------------------------------------------------------------
+# Nombre      : mi_script.sh
+# Descripcion : Script de ejemplo con buenas practicas
+# Autor       : Administrador del Sistema
+# Fecha       : 2026-02-22
+# Uso         : ./mi_script.sh [argumentos]
+# ------------------------------------------------------------
+
+# Opciones de seguridad recomendadas para produccion:
+# -e  salir al primer error no controlado
+# -u  tratar variables no definidas como error
+# -o pipefail  propagar errores dentro de tuberias
+set -euo pipefail
+
+echo "Script iniciado correctamente"
+echo "Ejecutado por: $USER en $(hostname)"
+\end{lstlisting}
+
+\begin{lstlisting}[numbers=none,caption={Dar permisos y ejecutar el script}]
+# Dar permisos de ejecucion al script
+$ chmod +x mi_script.sh
+
+# Ejecutar el script
+$ ./mi_script.sh
+
+# Depurar el script (muestra cada linea antes de ejecutarla)
+$ bash -x mi_script.sh
+\end{lstlisting}
+
+% -------------------------------------------------------------------------
+\subsection{Variables y Argumentos}
+
+\begin{lstlisting}[caption={Variables, argumentos y variables especiales de Bash}]
+#!/bin/bash
+# Uso: ./variables.sh nombre_servidor puerto
+
+# Declarar variables (SIN espacios alrededor del signo -)
+SERVIDOR-$1
+PUERTO-${2:-22}              # valor por defecto si no se pasa
+FECHA-$(date +%Y-%m-%d)      # capturar salida de un comando
+LOG-"/var/log/chequeo_${SERVIDOR}.log"
+
+# Variables especiales de Bash
+echo "Nombre del script  : $0"
+echo "Primer argumento   : $1"
+echo "Total de argumentos: $#"
+echo "Todos los args     : $@"
+echo "PID del proceso    : $$"
+echo "Ultimo codigo exit : $?"
+
+# Variables de entorno del sistema
+echo "Usuario actual : $USER"
+echo "Directorio home: $HOME"
+echo "Ruta actual    : $PWD"
+
+# Validar que se paso el argumento requerido
+if [ -z "${1:-}" ]; then
+    echo "Error: debes indicar el nombre del servidor."
+    echo "Uso: $0 <servidor> [puerto]"
+    exit 1
+fi
+
+echo "Chequeando: $SERVIDOR en puerto $PUERTO"
+\end{lstlisting}
+
+% -------------------------------------------------------------------------
+\subsection{Estructura If-Else}
+
+\begin{lstlisting}[caption={If-Else: Verificar uso de disco y estado de servicio}]
+#!/bin/bash
+# Verificar uso de disco con umbrales y estado de un servicio
+
+UMBRAL-80
+USO_DISCO-$(df / | tail -1 | awk '{print $5}' | tr -d '%')
+
+echo "Uso actual del disco raiz: ${USO_DISCO}%"
+
+if [ "$USO_DISCO" -ge "$UMBRAL" ]; then
+    echo "[CRITICO] Disco supera el ${UMBRAL}%. Accion requerida."
+elif [ "$USO_DISCO" -ge 60 ]; then
+    echo "[ADVERTENCIA] Disco al ${USO_DISCO}%. Revisar pronto."
+else
+    echo "[OK] Disco al ${USO_DISCO}%. Sin problemas."
+fi
+
+# Verificar si un servicio esta activo
+SERVICIO-"ssh"
+if systemctl is-active --quiet "$SERVICIO"; then
+    echo "$SERVICIO esta corriendo correctamente."
+else
+    echo "$SERVICIO NO esta activo. Intentando reiniciar..."
+    systemctl start "$SERVICIO" \
+        && echo "Reinicio exitoso." \
+        || echo "ERROR al reiniciar $SERVICIO."
+fi
+\end{lstlisting}
+
+\smallskip
+\begin{center}
+\begin{tabular}{@{}clcl@{}}
+  \toprule
+  \multicolumn{2}{c}{\textbf{Operadores Numericos}} &
+  \multicolumn{2}{c}{\textbf{Cadenas / Archivos}} \\
+  \midrule
+  \texttt{-eq} & igual            & \texttt{-}  & cadenas iguales \\
+  \texttt{-ne} & distinto         & \texttt{!-} & cadenas distintas \\
+  \texttt{-lt} & menor que        & \texttt{-z} & cadena vacia \\
+  \texttt{-le} & menor o igual    & \texttt{-n} & cadena no vacia \\
+  \texttt{-gt} & mayor que        & \texttt{-f} & es un archivo regular \\
+  \texttt{-ge} & mayor o igual    & \texttt{-d} & es un directorio \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+% -------------------------------------------------------------------------
+\subsection{Bucle For}
+
+\begin{lstlisting}[caption={For: Verificar conectividad de multiples servidores}]
+#!/bin/bash
+# Verificar conectividad de una lista de servidores
+
+SERVIDORES-("192.168.1.1" "192.168.1.10" "8.8.8.8" "1.1.1.1")
+LOG-"/tmp/ping_$(date +%Y%m%d).txt"
+
+echo "--- Reporte de Conectividad: $(date) ---" | tee "$LOG"
+
+for SERVIDOR in "${SERVIDORES[@]}"; do
+    if ping -c 1 -W 2 "$SERVIDOR" &>/dev/null; then
+        echo "[OK]   $SERVIDOR responde" | tee -a "$LOG"
+    else
+        echo "[FAIL] $SERVIDOR sin respuesta" | tee -a "$LOG"
+    fi
+done
+
+# For con rango numerico: crear archivos de prueba
+echo ""
+echo "Creando 5 archivos de log de prueba en /tmp..."
+for i in $(seq 1 5); do
+    ARCHIVO-"/tmp/log_test_${i}.log"
+    echo "Generado el $(date)" > "$ARCHIVO"
+    echo "  Creado: $ARCHIVO"
+done
+
+# For iterando sobre archivos de configuracion en /etc
+echo ""
+echo "Archivos de configuracion en /etc:"
+for CONF in /etc/*.conf; do
+    TAMANO-$(du -sh "$CONF" 2>/dev/null | cut -f1)
+    echo "  $CONF [$TAMANO]"
+done
+\end{lstlisting}
+
+% -------------------------------------------------------------------------
+\subsection{Bucle While}
+
+\begin{lstlisting}[caption={While: Monitor de CPU con alerta automatica}]
+#!/bin/bash
+# Monitor de CPU que emite alerta si supera un umbral
+
+UMBRAL_CPU-80
+INTERVALO-5    # segundos entre lecturas
+MAX_ITER-12    # 12 x 5s - 60 segundos de monitoreo
+ITER-0
+
+echo "Monitor de CPU iniciado. Umbral: ${UMBRAL_CPU}%"
+
+while [ $ITER -lt $MAX_ITER ]; do
+    CPU-$(top -bn1 | grep "Cpu(s)" \
+        | awk '{print $2}' | cut -d. -f1)
+    ITER-$((ITER + 1))
+    TS-$(date +%H:%M:%S)
+
+    echo "[$TS] CPU: ${CPU}% (lectura ${ITER}/${MAX_ITER})"
+
+    if [ "$CPU" -ge "$UMBRAL_CPU" ]; then
+        echo "  ALERTA: CPU supera el ${UMBRAL_CPU}%!"
+        ps aux --sort--%cpu | head -5
+    fi
+
+    sleep $INTERVALO
+done
+
+echo "Monitoreo finalizado."
+\end{lstlisting}
+
+% -------------------------------------------------------------------------
+\subsection{Estructura Case}
+
+\begin{lstlisting}[caption={Case: Menu de administracion del sistema}]
+#!/bin/bash
+# Menu interactivo de administracion
+
+echo "--------------------------------"
+echo "  Panel de Administracion Linux "
+echo "--------------------------------"
+echo " 1) Ver uso de disco"
+echo " 2) Procesos activos (top 10)"
+echo " 3) Memoria disponible"
+echo " 4) Puertos en escucha"
+echo " 5) Ultimas conexiones SSH"
+echo " q) Salir"
+echo "--------------------------------"
+read -rp "Elige una opcion: " OPCION
+
+case "$OPCION" in
+    1)  echo "--- Uso de disco ---";    df -h ;;
+    2)  echo "--- Top 10 por CPU ---";  ps aux --sort--%cpu | head -11 ;;
+    3)  echo "--- Memoria ---";         free -h ;;
+    4)  echo "--- Puertos ---";         ss -tlnp ;;
+    5)  echo "--- Ultimas SSH ---";     last | head -10 ;;
+    q|Q) echo "Hasta luego.";           exit 0 ;;
+    *)  echo "Opcion invalida: '$OPCION'"; exit 1 ;;
+esac
+\end{lstlisting}
+
+% -------------------------------------------------------------------------
+\subsection{Funciones}
+
+\begin{lstlisting}[caption={Funciones: Libreria de utilidades de sistema}]
+#!/bin/bash
+# Libreria de funciones reutilizables para administracion
+
+# Funciones de logging con timestamp
+log_info()  { echo "[INFO]  $(date '+%H:%M:%S') - $*"; }
+log_error() { echo "[ERROR] $(date '+%H:%M:%S') - $*" >&2; }
+log_ok()    { echo "[OK]    $(date '+%H:%M:%S') - $*"; }
+
+# Funcion para verificar si un servicio esta activo
+verificar_servicio() {
+    local SERVICIO-$1
+    if systemctl is-active --quiet "$SERVICIO"; then
+        log_ok "$SERVICIO esta corriendo."
+        return 0
+    else
+        log_error "$SERVICIO NO esta activo."
+        return 1
+    fi
+}
+
+# Funcion para crear directorios con permisos
+crear_dir() {
+    local DIR-$1
+    local PERMS-${2:-755}
+    if [ ! -d "$DIR" ]; then
+        mkdir -p "$DIR"
+        chmod "$PERMS" "$DIR"
+        log_info "Directorio creado: $DIR (perms-$PERMS)"
+    else
+        log_info "Directorio ya existe: $DIR"
+    fi
+}
+
+# Uso de las funciones
+log_info "Iniciando verificacion del sistema..."
+for SVC in ssh cron; do
+    verificar_servicio "$SVC"
+done
+crear_dir "/var/backups/app" 750
+log_info "Verificacion finalizada."
+\end{lstlisting}
+
+% -------------------------------------------------------------------------
+\subsection{Script Funcional: Backup Automatizado con Rotacion}
+
+\begin{lstlisting}[caption={backup\_sistema.sh — Backup completo con rotacion de 7 dias}]
+#!/bin/bash
+# ------------------------------------------------------------
+# backup_sistema.sh -- Backup automatizado con rotacion
+# Uso   : ./backup_sistema.sh [--dry-run]
+# Cron  : 0 2 * * * /scripts/backup_sistema.sh
+# ------------------------------------------------------------
+set -euo pipefail
+
+# --- Configuracion ----------------------------------------
+ORIGEN-"/home /etc /var/www"
+DESTINO-"/backup/diario"
+FECHA-$(date +%Y-%m-%d_%H%M)
+NOMBRE-"backup_${FECHA}.tar.gz"
+RUTA_BACKUP-"${DESTINO}/${NOMBRE}"
+LOG-"${DESTINO}/backup.log"
+DIAS_RETENCION-7
+DRY_RUN-false
+[ "${1:-}" - "--dry-run" ] && DRY_RUN-true
+
+# --- Funciones --------------------------------------------
+log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
+
+verificar_espacio() {
+    local ESPACIO
+    ESPACIO-$(df "$DESTINO" | tail -1 | awk '{print $5}' | tr -d '%')
+    if [ "$ESPACIO" -gt 90 ]; then
+        log "ERROR: Disco al ${ESPACIO}%. Cancelando backup."
+        exit 1
+    fi
+    log "Espacio en disco: ${ESPACIO}% usado. OK."
+}
+
+# --- Ejecucion --------------------------------------------
+log "--- Inicio de backup ---"
+mkdir -p "$DESTINO"
+verificar_espacio
+
+if $DRY_RUN; then
+    log "[DRY-RUN] Crearia: $RUTA_BACKUP"
+    log "[DRY-RUN] Origenes: $ORIGEN"
+else
+    log "Comprimiendo: $ORIGEN -> $RUTA_BACKUP"
+    # shellcheck disable-SC2086
+    tar -czf "$RUTA_BACKUP" $ORIGEN 2>>"$LOG"
+    TAMANO-$(du -sh "$RUTA_BACKUP" | cut -f1)
+    log "Backup creado: $NOMBRE (${TAMANO})"
+fi
+
+# --- Rotacion: eliminar backups mas viejos que N dias -----
+log "Eliminando backups con mas de ${DIAS_RETENCION} dias..."
+find "$DESTINO" -name "backup_*.tar.gz" \
+    -mtime "+${DIAS_RETENCION}" -delete
+
+log "--- Backup finalizado con exito ---"
+\end{lstlisting}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Seccion IV: Guia de Diagnostico — Errores Comunes}
+% ══════════════════════════════════════════════════════════════════════
+
+La siguiente tabla documenta los errores mas frecuentes en sistemas Linux,
+incluyendo la causa raiz y la solucion recomendada.
+
+\begin{infobox}
+Para obtener mas contexto de cualquier error del sistema usa:
+\texttt{journalctl -xe} (errores recientes con contexto),
+\texttt{journalctl -u nombre\_servicio -n 50} (log de un servicio),
+o \texttt{dmesg | tail -30} (mensajes del kernel).
+\end{infobox}
+
+\vspace{0.5em}
+\begin{longtable}{@{}L{3.2cm}L{4.5cm}L{4.5cm}L{2.5cm}@{}}
+  \toprule
+  \rowcolor{RoyalBlue!15}
+  \textbf{Error} & \textbf{Por que ocurre} & \textbf{Solucion} & \textbf{Comando clave} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{RoyalBlue!15}
+  \textbf{Error} & \textbf{Por que ocurre} & \textbf{Solucion} & \textbf{Comando clave} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r}{\small Continua en la pagina siguiente\ldots} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+
+  \texttt{Permission denied}
+  & El usuario no tiene permisos de lectura, escritura o ejecucion sobre el archivo o directorio.
+  & Usar \texttt{sudo} para ejecutar como root, o ajustar permisos con \texttt{chmod} y el propietario con \texttt{chown}.
+  & \texttt{sudo, chmod +x} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{command not found}
+  & El binario no esta instalado, tiene un error tipografico, o su ruta no esta en la variable \texttt{\$PATH}.
+  & Verificar ortografia, instalar con \texttt{apt install}, o agregar la ruta al PATH con \texttt{export PATH}.
+  & \texttt{which, apt install} \\[4pt]
+
+  \texttt{No such file or directory}
+  & La ruta indicada no existe: error tipografico, ruta relativa incorrecta o el archivo fue eliminado.
+  & Verificar con \texttt{ls} o \texttt{find}. Usar rutas absolutas. Comprobar si fue eliminado accidentalmente.
+  & \texttt{ls -la, find} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{Directory not empty}
+  & Se intento eliminar un directorio con \texttt{rmdir} pero todavia contiene archivos o subdirectorios.
+  & Usar \texttt{rm -r} para eliminar de forma recursiva, o vaciar el directorio antes con \texttt{rm *}.
+  & \texttt{rm -r, ls -la} \\[4pt]
+
+  \texttt{File exists}
+  & Se intento crear un archivo o directorio que ya existe (p.ej.\ \texttt{mkdir} sin \texttt{-p}).
+  & Renombrar el destino, usar \texttt{-f} para forzar, o verificar antes con \texttt{[ -f nombre ]}.
+  & \texttt{mkdir -p, mv} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{Disk quota exceeded}
+  & El usuario supero la cuota de disco asignada en el sistema de archivos.
+  & Liberar espacio eliminando archivos innecesarios o solicitar al admin que aumente la cuota.
+  & \texttt{du -sh, rm} \\[4pt]
+
+  \texttt{Too many open files}
+  & El proceso alcanzo el limite maximo de descriptores de archivo abiertos (\texttt{ulimit}).
+  & Aumentar el limite con \texttt{ulimit -n 65535} o modificar \texttt{/etc/security/limits.conf}.
+  & \texttt{ulimit -n, lsof} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{Connection refused}
+  & El servicio de destino no esta corriendo, o el firewall bloquea el puerto solicitado.
+  & Verificar con \texttt{systemctl status}. Revisar reglas de firewall con \texttt{ufw status}.
+  & \texttt{systemctl, ss -tlnp} \\[4pt]
+
+  \texttt{Connection timed out}
+  & El host destino no responde: puede estar apagado, sin red, o el firewall descarta silenciosamente.
+  & Verificar con \texttt{ping}. Revisar reglas de firewall en ambos extremos y la ruta de red.
+  & \texttt{ping, traceroute} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{Broken pipe}
+  & El proceso que lee la salida de un pipe termino antes de que el escritor finalizara.
+  & Es normal al usar \texttt{head}. Si es inesperado, asegurar que ambos extremos del pipe sean estables.
+  & \texttt{set -o pipefail} \\[4pt]
+
+  \texttt{No space left on device}
+  & El sistema de archivos esta lleno al 100\%.
+  & Identificar archivos grandes con \texttt{du -ah}, limpiar logs y \texttt{/tmp}, o ampliar el volumen.
+  & \texttt{df -h, du -ah} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{Read-only file system}
+  & El sistema de archivos esta montado en modo solo lectura, generalmente tras un error de disco.
+  & Remontar en modo lectura-escritura: \texttt{mount -o remount,rw /}. Revisar errores en \texttt{dmesg}.
+  & \texttt{dmesg, mount} \\[4pt]
+
+  \texttt{Segmentation fault}
+  & Un programa accedio a memoria que no le pertenece. Puede ser un bug del codigo o datos corruptos.
+  & Verificar integridad del binario, reinstalarlo, o analizar el volcado con \texttt{gdb}.
+  & \texttt{gdb, strace} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{Cannot allocate memory}
+  & El sistema no tiene RAM ni swap libre para nuevos procesos.
+  & Matar procesos pesados con \texttt{kill}, ampliar la swap o agregar mas RAM al sistema.
+  & \texttt{free -h, kill} \\[4pt]
+
+  \texttt{Bad interpreter}
+  & El shebang apunta a un interprete inexistente, o el archivo tiene saltos de linea Windows (CRLF).
+  & Corregir el shebang (\texttt{\#!/bin/bash}) y convertir el formato con \texttt{dos2unix script.sh}.
+  & \texttt{dos2unix, file} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{Operation not permitted}
+  & Incluso root no puede realizar la operacion porque el archivo tiene el atributo inmutable o AppArmor lo bloquea.
+  & Revisar atributos con \texttt{lsattr}. Si es inmutable, usar \texttt{chattr -i archivo}.
+  & \texttt{lsattr, chattr -i} \\[4pt]
+
+  \texttt{Address already in use}
+  & El puerto que el servicio intenta abrir ya esta siendo utilizado por otro proceso.
+  & Identificar que proceso usa el puerto con \texttt{ss -tlnp} y detenerlo, o cambiar el puerto.
+  & \texttt{ss -tlnp, pkill} \\[4pt]
+
+  \rowcolor{gray!8}
+  \texttt{sudo: command not found}
+  & \texttt{sudo} no esta instalado, o el usuario no esta en el archivo \texttt{sudoers}.
+  & Instalar con \texttt{apt install sudo} y agregar el usuario con \texttt{usermod -aG sudo usuario}.
+  & \texttt{usermod, visudo} \\
+
+\end{longtable}
+
+% ══════════════════════════════════════════════════════════════════════
+\section{Seccion V: Tuberias y Redireccionamientos}
+% ══════════════════════════════════════════════════════════════════════
+
+\subsection{Concepto: Todo es un Flujo de Datos}
+
+En Linux, cada proceso trabaja con tres canales estandar de datos:
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+  \toprule
+  \textbf{FD} & \textbf{Canal} & \textbf{Descripcion} \\
+  \midrule
+  0 & \texttt{stdin}  & Entrada estandar. Por defecto es el teclado. \\
+  1 & \texttt{stdout} & Salida estandar. Por defecto es la pantalla. \\
+  2 & \texttt{stderr} & Error estandar. Por defecto tambien es la pantalla. \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+La filosofia de Unix/Linux establece que un programa hace \emph{una cosa} y la hace
+bien. Los flujos permiten encadenar programas simples para construir operaciones
+complejas sin escribir codigo adicional.
+
+% -------------------------------------------------------------------------
+\subsection{Operadores de Redireccion}
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+  \toprule
+  \textbf{Operador} & \textbf{Funcion} & \textbf{Ejemplo} \\
+  \midrule
+  \texttt{|}  & Pipe: stdout de un comando como stdin del siguiente & \texttt{ls | grep .sh} \\
+  \texttt{>}  & Redirigir stdout (sobrescribe archivo) & \texttt{echo "hola" > salida.txt} \\
+  \texttt{>{}>} & Redirigir stdout (añade al final) & \texttt{echo "linea" >{}> log.txt} \\
+  \texttt{<}  & Redirigir stdin desde un archivo & \texttt{sort < datos.txt} \\
+  \texttt{2>} & Redirigir stderr a un archivo & \texttt{cmd 2> errores.log} \\
+  \texttt{2>{}>}& Añadir stderr a un archivo existente & \texttt{cmd 2>{}> errores.log} \\
+  \texttt{\&>}& Redirigir stdout y stderr al mismo destino & \texttt{cmd \&> todo.log} \\
+  \texttt{2>\&1}& Fusionar stderr dentro de stdout & \texttt{cmd > sal.log 2>\&1} \\
+  \texttt{/dev/null}& Descartar salida permanentemente & \texttt{cmd > /dev/null 2>\&1} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{infobox}
+El operador \texttt{>{}>} agrega al final del archivo sin borrar el contenido existente.
+El operador \texttt{>} sobrescribe el archivo desde cero.
+Elegir el correcto evita perder datos de log.
+\end{infobox}
+
+% -------------------------------------------------------------------------
+\subsection{Ejemplos Obligatorios}
+
+\subsubsection{Ejemplo 1 — Filtro combinado: \texttt{ls} con \texttt{grep}}
+
+\begin{lstlisting}
+# Buscar archivos que contengan "nginx" en /etc
+$ ls /etc | grep nginx
+
+# Buscar scripts .sh en el directorio actual (con formato largo)
+$ ls -la | grep "\.sh$"
+
+# Buscar archivos de log no vacios en /var/log
+$ ls -lh /var/log | grep -v "^total" | grep -v " 0 "
+
+# Buscar archivos modificados hoy en /home
+$ ls -lah /home | grep "$(date +'%b %e')"
+\end{lstlisting}
+
+\subsubsection{Ejemplo 2 — Conteo y ordenamiento}
+
+\begin{lstlisting}
+# Contar lineas unicas en un archivo de texto
+$ cat datos.txt | sort | uniq | wc -l
+
+# Las 5 IPs que mas acceden al servidor web
+$ cat /var/log/nginx/access.log \
+    | awk '{print $1}' \
+    | sort | uniq -c \
+    | sort -rn \
+    | head -5
+
+# Las 10 extensiones mas comunes en /home
+$ find /home -type f \
+    | sed 's/.*\.//' \
+    | sort | uniq -c \
+    | sort -rn \
+    | head -10
+\end{lstlisting}
+
+\subsubsection{Ejemplo 3: Registro de errores (2>)}
+
+\begin{lstlisting}
+# Listar directorio inexistente y guardar el error en errores.log
+$ ls /directorio_que_no_existe 2> errores.log
+$ cat errores.log
+ls: cannot access '/directorio_que_no_existe': No such file or directory
+
+# Anadir mas errores al mismo archivo (no sobrescribir)
+$ cat /archivo_sin_permiso 2>> errores.log
+
+# Separar salida normal de errores en archivos distintos
+$ ./mi_script.sh > salida.log 2> errores.log
+
+# Descartar errores y mostrar solo la salida normal
+$ find / -name "*.conf" 2>/dev/null
+\end{lstlisting}
+
+\subsubsection{Ejemplo 4 — Pipelines avanzados de administracion}
+
+\begin{lstlisting}
+# Los 5 procesos que mas RAM consumen
+$ ps aux --sort--%mem \
+    | head -6 \
+    | awk '{printf "%-20s %s%%\n", $11, $4}'
+
+# Conexiones TCP por estado (TIME_WAIT, ESTABLISHED, etc.)
+$ ss -tan \
+    | awk 'NR>1 {print $1}' \
+    | sort | uniq -c | sort -rn
+
+# Monitorear en tiempo real IPs que conectan al servidor
+$ tail -f /var/log/nginx/access.log \
+    | awk '{print $1}' | uniq
+
+# Contar cuantos errores 5xx hay en el log de hoy
+$ grep "$(date '+%d/%b/%Y')" /var/log/nginx/access.log \
+    | awk '$9 ~ /^5/' \
+    | wc -l
+\end{lstlisting}
+
+\subsubsection{Ejemplo 5 — Here Document (heredoc)}
+
+\begin{lstlisting}
+#!/bin/bash
+# Crear un archivo de configuracion con heredoc
+
+cat > /tmp/servidor.conf << 'EOF'
+[server]
+host       - 192.168.1.100
+port       - 8080
+debug      - false
+log_level  - info
+EOF
+
+echo "Configuracion creada en /tmp/servidor.conf"
+cat /tmp/servidor.conf
+\end{lstlisting}
+
+\begin{successbox}
+Las tuberias son la esencia de la filosofia Unix: combine herramientas pequeñas
+y especializadas (\texttt{grep}, \texttt{awk}, \texttt{sort}, \texttt{wc}) para
+resolver problemas complejos sin escribir codigo adicional. Cada comando hace una
+sola cosa, pero juntos son muy poderosos.
+\end{successbox}
+
+% ══════════════════════════════════════════════════════════════════════
+\newpage
+\section*{Anexo de Transparencia IA}
+\addcontentsline{toc}{section}{Anexo de Transparencia IA}
+% ══════════════════════════════════════════════════════════════════════
+
+\begin{center}
+\begin{tabular}{@{}L{2.8cm}L{6.5cm}L{5cm}@{}}
+  \toprule
+  \rowcolor{RoyalBlue!20}
+  \textbf{IA Usada} & \textbf{Prompt exacto enviado} & \textbf{Parte generada o corregida} \\
+  \midrule
+  Claude (Anthropic)
+  & Generar un manual tecnico integral en LaTeX para la asignatura de Administracion de
+    Sistemas Linux, con secciones de comandos basicos y avanzados (2--3 ejemplos por
+    comando desde la terminal), programacion Shell con ejemplos para cada estructura de
+    control relacionados a la administracion del sistema, guia de errores comunes con
+    causa y solucion, y seccion de tuberias con ejemplos obligatorios. Incluir tabla de
+    transparencia IA. Formato profesional con tcolorbox, listings oscuros, tabla de
+    contenidos y compilable en Overleaf.
+  & Estructura completa del documento LaTeX, todos los bloques de codigo y ejemplos de
+    comandos de terminal, los scripts Bash (if-else, for, while, case, funciones,
+    backup), la tabla de 18 errores con causa y solucion, los ejemplos de tuberias y
+    redireccionamientos, el diseño de cajas de color (tcolorbox), y la totalidad de la
+    redaccion tecnica del manual. \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\vfill
+{\small\color{gray}
+\textit{Este documento fue generado con asistencia de inteligencia artificial (Claude, Anthropic)
+para fines educativos, conforme a la politica de transparencia indicada en la rubrica de la tarea.
+El estudiante reviso, valido y aprobo el contenido tecnico presentado.}}
+
+\end{document}
